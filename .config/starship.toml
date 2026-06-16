@@ -7,7 +7,7 @@ $directory\
 ([ | ](dimmed)$kubernetes)\
 ([ | ](dimmed)$aws)\
 ([ | ](dimmed)${custom.terrafrom_env})\
-([  ](subtext0)$docker_context$bun$golang$helm$nodejs$python$rust$gleam$terraform )\
+([  ](fg_muted)$docker_context$bun$golang$helm$nodejs$python$rust$gleam$terraform )\
 ([ | ](dimmed)${custom.git_provider})\
 $git_branch\
 $git_commit\
@@ -34,7 +34,7 @@ format = "[$symbol]($style)"
 [git_branch]
 format = "[$branch(:$remote_branch)]($style) "
 symbol = "󰊢 "
-style = "peach"
+style = "orange"
 
 [git_commit]
 only_detached = false
@@ -54,14 +54,14 @@ fi
 """
 format = '[$output]($style) '
 when = true
-style = "peach"
+style = "orange"
 require_repo = true
 disabled = false
 ignore_timeout = true
 
 [git_status]
 format = '([$all_status$ahead_behind]($style)) '
-style = "peach"
+style = "orange"
 
 [git_metrics]
 disabled = false
@@ -96,156 +96,156 @@ disabled = false
 format = '[$status]($style)'
 
 [palettes.catppuccin_frappe]
-rosewater = "#f2d5cf"
-flamingo = "#eebebe"
+cream = "#f2d5cf"
+salmon = "#eebebe"
 pink = "#f4b8e4"
-mauve = "#ca9ee6"
+purple = "#ca9ee6"
 red = "#e78284"
-maroon = "#ea999c"
-peach = "#ef9f76"
+rose = "#ea999c"
+orange = "#ef9f76"
 yellow = "#e5c890"
 green = "#a6d189"
 teal = "#81c8be"
-sky = "#99d1db"
-sapphire = "#85c1dc"
+cyan = "#99d1db"
+azure = "#85c1dc"
 blue = "#8caaee"
-lavender = "#babbf1"
-text = "#c6d0f5"
-subtext1 = "#b5bfe2"
-subtext0 = "#a5adce"
-overlay2 = "#949cbb"
-overlay1 = "#838ba7"
-overlay0 = "#737994"
+indigo = "#babbf1"
+fg = "#c6d0f5"
+fg_dim = "#b5bfe2"
+fg_muted = "#a5adce"
+gray2 = "#949cbb"
+gray1 = "#838ba7"
+gray0 = "#737994"
 surface2 = "#626880"
 surface1 = "#51576d"
 surface0 = "#414559"
-base = "#303446"
-mantle = "#292c3c"
-crust = "#232634"
+bg = "#303446"
+bg_dim = "#292c3c"
+bg_dark = "#232634"
 
-# kanagawa wave colors mapped to catppuccin slot names so format strings need no changes
+# kanagawa wave colors mapped to the shared hue/ramp slot names so format strings need no changes
 [palettes.kanagawa]
-rosewater = "#D27E99"
-flamingo = "#E46876"
+cream = "#D27E99"
+salmon = "#E46876"
 pink = "#D27E99"
-mauve = "#957FB8"
+purple = "#957FB8"
 red = "#C34043"
-maroon = "#E46876"
-peach = "#FFA066"
+rose = "#E46876"
+orange = "#FFA066"
 yellow = "#E6C384"
 green = "#98BB6C"
 teal = "#6A9589"
-sky = "#7FB4CA"
-sapphire = "#7E9CD8"
+cyan = "#7FB4CA"
+azure = "#7E9CD8"
 blue = "#7E9CD8"
-lavender = "#9CABCA"
-text = "#DCD7BA"
-subtext1 = "#C8C093"
-subtext0 = "#A09191"
-overlay2 = "#727169"
-overlay1 = "#727169"
-overlay0 = "#54546D"
+indigo = "#9CABCA"
+fg = "#DCD7BA"
+fg_dim = "#C8C093"
+fg_muted = "#A09191"
+gray2 = "#727169"
+gray1 = "#727169"
+gray0 = "#54546D"
 surface2 = "#363646"
 surface1 = "#2A2A37"
 surface0 = "#1F1F28"
-base = "#1F1F28"
-mantle = "#16161D"
-crust = "#0D0C0C"
+bg = "#1F1F28"
+bg_dim = "#16161D"
+bg_dark = "#0D0C0C"
 
-# tokyo night colors mapped to catppuccin slot names so format strings need no changes
+# tokyo night colors mapped to the shared hue/ramp slot names so format strings need no changes
 [palettes.tokyo_night]
-rosewater = "#f7768e"
-flamingo = "#f7768e"
+cream = "#f7768e"
+salmon = "#f7768e"
 pink = "#bb9af7"
-mauve = "#9d7cd8"
+purple = "#9d7cd8"
 red = "#f7768e"
-maroon = "#db4b4b"
-peach = "#ff9e64"
+rose = "#db4b4b"
+orange = "#ff9e64"
 yellow = "#e0af68"
 green = "#9ece6a"
 teal = "#73daca"
-sky = "#7dcfff"
-sapphire = "#2ac3de"
+cyan = "#7dcfff"
+azure = "#2ac3de"
 blue = "#7aa2f7"
-lavender = "#c0caf5"
-text = "#c0caf5"
-subtext1 = "#a9b1d6"
-subtext0 = "#9aa5ce"
-overlay2 = "#565f89"
-overlay1 = "#414868"
-overlay0 = "#3b4261"
+indigo = "#c0caf5"
+fg = "#c0caf5"
+fg_dim = "#a9b1d6"
+fg_muted = "#9aa5ce"
+gray2 = "#565f89"
+gray1 = "#414868"
+gray0 = "#3b4261"
 surface2 = "#292e42"
 surface1 = "#1f2335"
 surface0 = "#1a1b26"
-base = "#1a1b26"
-mantle = "#16161e"
-crust = "#13131a"
+bg = "#1a1b26"
+bg_dim = "#16161e"
+bg_dark = "#13131a"
 
-# nord colors mapped to catppuccin slot names so format strings need no changes
+# nord colors mapped to the shared hue/ramp slot names so format strings need no changes
 [palettes.nord]
-rosewater = "#B48EAD"
-flamingo = "#BF616A"
+cream = "#B48EAD"
+salmon = "#BF616A"
 pink = "#B48EAD"
-mauve = "#B48EAD"
+purple = "#B48EAD"
 red = "#BF616A"
-maroon = "#BF616A"
-peach = "#D08770"
+rose = "#BF616A"
+orange = "#D08770"
 yellow = "#EBCB8B"
 green = "#A3BE8C"
 teal = "#8FBCBB"
-sky = "#88C0D0"
-sapphire = "#81A1C1"
+cyan = "#88C0D0"
+azure = "#81A1C1"
 blue = "#81A1C1"
-lavender = "#88C0D0"
-text = "#D8DEE9"
-subtext1 = "#C9D0DA"
-subtext0 = "#AEBACF"
-overlay2 = "#616E88"
-overlay1 = "#4C566A"
-overlay0 = "#434C5E"
+indigo = "#88C0D0"
+fg = "#D8DEE9"
+fg_dim = "#C9D0DA"
+fg_muted = "#AEBACF"
+gray2 = "#616E88"
+gray1 = "#4C566A"
+gray0 = "#434C5E"
 surface2 = "#3B4252"
 surface1 = "#353B49"
 surface0 = "#2E3440"
-base = "#2E3440"
-mantle = "#282C38"
-crust = "#242832"
+bg = "#2E3440"
+bg_dim = "#282C38"
+bg_dark = "#242832"
 
 [palettes.catppuccin_mocha]
-rosewater = "#f5e0dc"
-flamingo = "#f2cdcd"
+cream = "#f5e0dc"
+salmon = "#f2cdcd"
 pink = "#f5c2e7"
-mauve = "#cba6f7"
+purple = "#cba6f7"
 red = "#f38ba8"
-maroon = "#eba0ac"
-peach = "#fab387"
+rose = "#eba0ac"
+orange = "#fab387"
 yellow = "#f9e2af"
 green = "#a6e3a1"
 teal = "#94e2d5"
-sky = "#89dceb"
-sapphire = "#74c7ec"
+cyan = "#89dceb"
+azure = "#74c7ec"
 blue = "#89b4fa"
-lavender = "#b4befe"
-text = "#cdd6f4"
-subtext1 = "#bac2de"
-subtext0 = "#a6adc8"
-overlay2 = "#9399b2"
-overlay1 = "#7f849c"
-overlay0 = "#6c7086"
+indigo = "#b4befe"
+fg = "#cdd6f4"
+fg_dim = "#bac2de"
+fg_muted = "#a6adc8"
+gray2 = "#9399b2"
+gray1 = "#7f849c"
+gray0 = "#6c7086"
 surface2 = "#585b70"
 surface1 = "#45475a"
 surface0 = "#313244"
-base = "#1e1e2e"
-mantle = "#181825"
-crust = "#11111b"
+bg = "#1e1e2e"
+bg_dim = "#181825"
+bg_dark = "#11111b"
 
 [nix_shell]
 disabled = true
 symbol = ""
-impure_msg = '[ ](bold sapphire)'
-pure_msg = '[ ](bold maroon)'
+impure_msg = '[ ](bold azure)'
+pure_msg = '[ ](bold rose)'
 unknown_msg = '[](bold yellow)'
 format = '[$state( \($name\))]($style) '
-style = "sky"
+style = "cyan"
 heuristic = true
 
 [character]
@@ -253,8 +253,8 @@ success_symbol = "[➜](bold green) "
 error_symbol = "[✗](bold red) "
 vimcmd_symbol = "[](bold teal) "
 vimcmd_replace_one_symbol = "[❮](bold purple) "
-vimcmd_replace_symbol = "[❮](bold flamingo) "
-vimcmd_visual_symbol = "[❮](bold maroon) "
+vimcmd_replace_symbol = "[❮](bold salmon) "
+vimcmd_visual_symbol = "[❮](bold rose) "
 
 [cmd_duration]
 min_time = 225
@@ -264,15 +264,15 @@ format = "$duration"
 truncation_length = 3
 truncate_to_repo = true
 format = "[󱏒 $path]($style)[$read_only]($read_only_style)"
-style = "lavender"
+style = "indigo"
 disabled = false
 home_symbol = "󰜥"
 
 
 [aws]
 format = "([󰸏 $profile]($style))"
-# format = "[$symbol($profile) [$region](flamingo underline bold italic)]($style)"
-style = "rosewater"
+# format = "[$symbol($profile) [$region](salmon underline bold italic)]($style)"
+style = "cream"
 disabled = false
 # force_display = true
 symbol = "󰸏 "
@@ -330,7 +330,7 @@ style = 'teal'
 
 [[battery.display]]
 threshold = 60
-style = 'maroon'
+style = 'rose'
 
 [[battery.display]]
 threshold = 40
@@ -347,7 +347,7 @@ symbol = " "
 command = "true"
 # utun100 = netbird on macOS; wt0 = netbird on Linux
 when = "ifconfig 2>/dev/null | grep -q utun100 || ip link 2>/dev/null | grep -q wt0"
-format = "[󱠾 ](rosewater)"
+format = "[󱠾 ](cream)"
 
 [custom.terrafrom_env]
 detect_extensions = ['tf', 'tfplan', 'tfstate']
@@ -360,7 +360,7 @@ command = "nom --config-path $XDG_CONFIG_HOME/nom/ unread"
 when = "command -v nom >/dev/null 2>&1"
 symbol = " "
 format = "[$symbol$output]($style)"
-style = "bold peach"
+style = "bold orange"
 
 [fill]
 symbol = '─'
