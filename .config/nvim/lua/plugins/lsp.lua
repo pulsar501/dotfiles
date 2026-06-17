@@ -155,7 +155,7 @@ return {
             },
             helmLint = { enabled = true, ignoredMessages = {} },
             yamlls = {
-              enabled = false,
+              enabled = true,
               enabledForFilesGlob = "*.{yaml,yml}",
               diagnosticsLimit = 50,
               showDiagnosticsDirectly = false,

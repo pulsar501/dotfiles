@@ -5,3 +5,14 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     vim.highlight.on_yank()
   end,
 })
+
+-- nvim-treesitter's main branch does not auto-enable highlighting; start it per
+-- buffer whenever a parser exists. Without this, filetypes that have no built-in
+-- Vim syntax file (e.g. `helm`) render with no highlighting at all.
+vim.api.nvim_create_autocmd("FileType", {
+  desc = "Start Treesitter highlighting when a parser is available",
+  group = vim.api.nvim_create_augroup("treesitter-highlight", { clear = true }),
+  callback = function(args)
+    pcall(vim.treesitter.start, args.buf)
+  end,
+})
