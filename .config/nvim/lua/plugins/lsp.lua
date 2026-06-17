@@ -25,6 +25,22 @@ return {
       "hrsh7th/cmp-nvim-lsp",
     },
     config = function()
+      -- helm-ls.nvim's ftdetect maps every `*/templates/*.yaml` to the `helm`
+      -- filetype. GitLab CI component repos also use a `templates/` dir, so only
+      -- treat these as helm when an actual chart (`Chart.yaml`) is found upward;
+      -- otherwise leave them as plain yaml so the GitLab CI schema applies.
+      vim.filetype.add({
+        pattern = {
+          [".*/templates/.*%.ya?ml"] = {
+            priority = 10,
+            function(path)
+              local found = vim.fs.find("Chart.yaml", { path = vim.fs.dirname(path), upward = true })
+              return #found > 0 and "helm" or "yaml"
+            end,
+          },
+        },
+      })
+
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
         callback = function(event)
@@ -116,7 +132,10 @@ return {
               ["http://json.schemastore.org/ansible-playbook"] = "*play*.{yml,yaml}",
               ["http://json.schemastore.org/chart"] = "Chart.{yml,yaml}",
               ["https://json.schemastore.org/dependabot-v2"] = ".github/dependabot.{yml,yaml}",
-              ["https://gitlab.com/gitlab-org/gitlab-foss/-/raw/master/app/assets/javascripts/editor/schema/ci.json"] = "*gitlab-ci*.{yml,yaml}",
+              ["https://gitlab.com/gitlab-org/gitlab-foss/-/raw/master/app/assets/javascripts/editor/schema/ci.json"] = {
+                "*gitlab-ci*.{yml,yaml}",
+                "templates/*.{yml,yaml}",
+              },
               ["https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/schemas/v3.1/schema.json"] = "*api*.{yml,yaml}",
               ["https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json"] = "*docker-compose*.{yml,yaml}",
               ["https://raw.githubusercontent.com/argoproj/argo-workflows/master/api/jsonschema/schema.json"] = "*flow*.{yml,yaml}",
