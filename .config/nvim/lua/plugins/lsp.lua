@@ -134,7 +134,7 @@ return {
               ["https://json.schemastore.org/dependabot-v2"] = ".github/dependabot.{yml,yaml}",
               ["https://gitlab.com/gitlab-org/gitlab-foss/-/raw/master/app/assets/javascripts/editor/schema/ci.json"] = {
                 "*gitlab-ci*.{yml,yaml}",
-                "templates/*.{yml,yaml}",
+                "**/templates/**/*.{yml,yaml}",
               },
               ["https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/schemas/v3.1/schema.json"] = "*api*.{yml,yaml}",
               ["https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json"] = "*docker-compose*.{yml,yaml}",
