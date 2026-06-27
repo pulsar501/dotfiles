@@ -38,7 +38,10 @@ while [[ $# -gt 0 ]]; do
     VAULT="$2"
     shift 2
     ;;
-  -d | --debug) DEBUG=1; shift ;;
+  -d | --debug)
+    DEBUG=1
+    shift
+    ;;
   -h | --help) usage ;;
   --)
     shift
@@ -62,13 +65,19 @@ if [[ -z "$SA" ]]; then
   [[ -n "${group:-}" ]] && SA="claude.${group}"
 fi
 
-[[ -z "$SA" ]]    && { err "could not derive SA from git remote; use -s/--service-account"; usage; }
-[[ -z "$VAULT" ]] && { err "-v/--vault is required (or set OP_VAULT)"; usage; }
+[[ -z "$SA" ]] && {
+  err "could not derive SA from git remote; use -s/--service-account"
+  usage
+}
+[[ -z "$VAULT" ]] && {
+  err "-v/--vault is required (or set OP_VAULT)"
+  usage
+}
 
 tmpdir=$(mktemp -d /tmp/as-agent-XXXXXX)
 trap 'rm -rf "$tmpdir"' EXIT
 
-gum spin --show-error --spinner dot --title "Fetching token from 1Password…"  \
+gum spin --show-error --spinner dot --title "Fetching token from 1Password…" \
   -- sh -c "op item get 'gitlab.sa.${SA}' --vault '${VAULT}' --format json > '${tmpdir}/item.json'"
 gum spin --show-error --spinner dot --title "Fetching SSH key from 1Password…" \
   -- sh -c "op item get 'gitlab.sa.${SA}.ssh' --vault '${VAULT}' --format json > '${tmpdir}/ssh.json'"
@@ -82,11 +91,14 @@ gum spin --show-error --spinner dot --title "Fetching agent Connect token from 1
 gum spin --show-error --spinner dot --title "Fetching agents-vault SA token from 1Password…" \
   -- sh -c "op item get '${OP_AGENTS_TOKEN_ITEM:-op.sa.agents}' --vault dev --fields password --reveal > '${tmpdir}/op_agents_token' 2>/dev/null" || true
 
-token=$(     jq -r '.fields[] | select(.purpose == "PASSWORD") | .value'                          <"${tmpdir}/item.json")
-git_name=$(  jq -r '.fields[] | select(.section.label == "git" and .label == "name")  | .value'   <"${tmpdir}/item.json")
-git_email=$( jq -r '.fields[] | select(.section.label == "git" and .label == "email") | .value'   <"${tmpdir}/item.json")
-ssh_privkey=$(jq -r '.fields[] | select(.label == "private key") | .ssh_formats.openssh.value'    <"${tmpdir}/ssh.json")
-[[ -z "$ssh_privkey" || "$ssh_privkey" == "null" ]] && { err "could not extract SSH private key from 1P item gitlab/sa/${SA}/ssh"; exit 1; }
+token=$(jq -r '.fields[] | select(.purpose == "PASSWORD") | .value' <"${tmpdir}/item.json")
+git_name=$(jq -r '.fields[] | select(.section.label == "git" and .label == "name")  | .value' <"${tmpdir}/item.json")
+git_email=$(jq -r '.fields[] | select(.section.label == "git" and .label == "email") | .value' <"${tmpdir}/item.json")
+ssh_privkey=$(jq -r '.fields[] | select(.label == "private key") | .ssh_formats.openssh.value' <"${tmpdir}/ssh.json")
+[[ -z "$ssh_privkey" || "$ssh_privkey" == "null" ]] && {
+  err "could not extract SSH private key from 1P item gitlab/sa/${SA}/ssh"
+  exit 1
+}
 
 printf '%s\n' "$ssh_privkey" >"${tmpdir}/key"
 chmod 600 "${tmpdir}/key"
@@ -216,6 +228,17 @@ gum style \
   "$(gum style --foreground 241 "SSH    ") ${ssh_greeting}" \
   "$(gum style --foreground 241 "1P     ") ${op_identity}"
 
-gum confirm "Confirm agent identity?" || { echo "Aborted."; exit 1; }
+gum confirm "Confirm agent identity?" || {
+  echo "Aborted."
+  exit 1
+}
+
+unset OP_SERVICE_ACCOUNT_TOKEN
+
+# Sign out of the personal 1Password CLI session so it cannot be used as a
+# fallback if OP_CONNECT_HOST/OP_CONNECT_TOKEN are unset inside the session.
+# All credentials needed by the agent were fetched above; this only closes
+# the personal account, not the Connect or SA paths.
+op signout --account my.1password.com 2>/dev/null || true
 
 exec "${CMD[@]}"
