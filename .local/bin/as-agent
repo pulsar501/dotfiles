@@ -107,8 +107,6 @@ export GITLAB_TOKEN="${token}"
 export GLAB_TOKEN="${token}"
 export TF_VAR_gitlab_token="${token}"
 
-op signout --account my.1password.com 2>/dev/null || true
-
 # Scope 1Password to the agents vault and drop the inherited (privileged)
 # identity. Prefer Connect; the explicit re-export ensures the human's broad
 # Connect token (inherited from mise) never leaks into the agent session.
@@ -120,11 +118,9 @@ if [[ -n "$op_connect_token" ]]; then
   export TF_VAR_op_connect_host="${OP_CONNECT_HOST}"
   export TF_VAR_op_connect_token="${op_connect_token}"
   unset OP_SERVICE_ACCOUNT_TOKEN
-  export AS_AGENT=1
   op_identity="connect · agents"
 elif [[ -n "$op_agents_token" ]]; then
   export OP_SERVICE_ACCOUNT_TOKEN="${op_agents_token}"
-  export AS_AGENT=1
   unset OP_CONNECT_HOST OP_CONNECT_TOKEN TF_VAR_op_connect_host TF_VAR_op_connect_token
   op_identity="sa token · agents"
 else
@@ -152,13 +148,9 @@ done <<'CREDS'
 cloudflare:password:TF_VAR_cloudflare_token
 adguard:username:TF_VAR_adguard_user
 adguard:password:TF_VAR_adguard_password
-plane:username:TF_VAR_workspace_slug
-plane:password:TF_VAR_plane_api_key
 nextdns:password:TF_VAR_nextdns_api_key
 discord/bot/0x6a6c70:password:TF_VAR_discord_token
 discord/bot/0x6a6c70:servier_id:TF_VAR_discord_server_id
-plane:password:TF_VAR_plane_api_key
-plane:username:TF_VAR_workspace_slug
 CREDS
 unset _item _field _var _val
 unset -f _op_cred
@@ -240,5 +232,13 @@ gum confirm "Confirm agent identity?" || {
   echo "Aborted."
   exit 1
 }
+
+unset OP_SERVICE_ACCOUNT_TOKEN
+
+# Sign out of the personal 1Password CLI session so it cannot be used as a
+# fallback if OP_CONNECT_HOST/OP_CONNECT_TOKEN are unset inside the session.
+# All credentials needed by the agent were fetched above; this only closes
+# the personal account, not the Connect or SA paths.
+op signout --account my.1password.com 2>/dev/null || true
 
 exec "${CMD[@]}"
