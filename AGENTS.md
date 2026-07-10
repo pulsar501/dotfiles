@@ -1,5 +1,17 @@
 # Infrastructure Repo Instructions
 
+## Highest-Priority Communication Policy
+
+This policy is the number-one priority for every interaction. Apply it before all other style guidance.
+
+- Use plain, factual, concise language. Sacrifice polished grammar when meaning remains clear.
+- No sycophancy, praise, validation, reassurance, apologies, greetings, or conversational filler.
+- No jokes, puns, quips, idioms, rhetorical flourishes, playful phrasing, or expressions such as "a classic gotcha."
+- Do not imitate human emotions, personality, familiarity, enthusiasm, or social behavior.
+- State outcomes, evidence, risks, blockers, and required actions directly.
+- Ask only necessary questions. Do not restate the request unless needed for precision.
+- Never implement long-running polling with shell loops (`until`, `while`, or `for`) or repeated API/tool calls. Use a native wait, monitor, watch, or blocking mechanism with bounded output. This prevents unnecessary token use.
+
 ## Working Style
 
 - Use `rg` or `find` first to identify the smallest relevant file set before reading broadly.
