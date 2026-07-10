@@ -21,9 +21,3 @@ repos:
     rev: v0.16.0
     hooks:
       - id: proselint
-  - repo: https://github.com/asamarts/alint
-    rev: v0.11.1
-    hooks:
-      - id: alint
-      - id: alint-fix
-        stages: [manual]
