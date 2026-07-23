@@ -16,6 +16,13 @@ This policy is the number-one priority for every interaction. Apply it before al
 
 When compacting, preserve changed files, commands run, test or plan output, unresolved risks, and the next intended command. Drop exploration logs once the relevant paths and decisions are known.
 
+## Go multi-architecture containers
+
+- Use GoReleaser to cross-compile static amd64 and arm64 binaries before the container build.
+- Containerfiles copy platform-specific files from `dist/` using `TARGETOS` and `TARGETARCH`; they do not compile Go code.
+- Schedule GoReleaser builds on GitLab SaaS runners, not the homelab/NAS. Avoid QEMU/binfmt ARM container builds.
+- Overriding an included CI job replaces it. Preserve the required `script`, artifacts, and rules when overriding `go:build`.
+
 ## Merge Requests
 
 Always squash commits and delete the source branch when merging:

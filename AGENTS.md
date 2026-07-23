@@ -19,6 +19,13 @@ This policy is the number-one priority for every interaction. Apply it before al
 - Keep edits scoped to the requested infrastructure area and preserve unrelated user changes.
 - For large tasks, leave a concise handoff with changed files, commands run, test or plan output, unresolved risks, and the next intended command.
 
+## Go multi-architecture containers
+
+- Build Go binaries with GoReleaser before the container job. Use native Go cross-compilation (`CGO_ENABLED=0`) for `linux/amd64` and `linux/arm64`.
+- The multi-architecture container job must only copy the matching artifact from `dist/` using `TARGETOS` and `TARGETARCH`; never run `go build` in a multi-platform Containerfile.
+- Run the GoReleaser build on a GitLab SaaS amd64 runner. Do not consume homelab/NAS capacity for ARM emulation. Container packaging may run separately after the build artifacts are available.
+- A local override of a CI component job replaces its implementation. If overriding `go:build`, include its complete `script`, artifacts, and rules.
+
 ## Merge Requests
 
 Always squash commits and delete the source branch when merging:
