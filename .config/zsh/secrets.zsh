@@ -52,7 +52,9 @@ alias tgfu='terragrunt run -- force-unlock'
 # Whole stack via `run --all`; `a` = all. plan/apply piped through tgfilter.
 # Functions so extra flags land before the pipe.
 tga()    { terragrunt run --all -- "$@" }                                              # generic all runner
-tgai()   { terragrunt run --all -- init -reconfigure -upgrade "$@" }
+tgai()   { terragrunt run --all -- init "$@" }
+tgair()   { terragrunt run --all -- init -reconfigure "$@" }
+tgaiu()   { terragrunt run --all -- init -reconfigure -upgrade "$@" }
 tgap()   { terragrunt run --all -- plan "$@" | tgfilter }
 tgapo()  { terragrunt run --all -- plan -out="$(git_current_branch_clean).tfplan" "$@" | tgfilter }
 tgaa()   { terragrunt run --all -- apply "$@" | tgfilter }

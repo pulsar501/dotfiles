@@ -7,7 +7,7 @@ $directory\
 ([ | ](dimmed)$kubernetes)\
 ([ | ](dimmed)$aws)\
 ([ | ](dimmed)${custom.terrafrom_env})\
-([ | ](dimmed)[ ](fg_muted)$docker_context$bun$golang$helm$nodejs$python$rust$gleam$terraform )\
+([ | ](dimmed)[  ](fg_muted)$docker_context$bun$golang$helm$nodejs$python$rust$gleam$terraform)\
 ([ | ](dimmed)${custom.git_provider})\
 $git_branch\
 $git_commit\

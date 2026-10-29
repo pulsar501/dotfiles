@@ -1,6 +1,6 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
-
+vim.lsp.set_log_level("warn")
 require("config.options")
 require("config.keymaps")
 require("config.autocmds")

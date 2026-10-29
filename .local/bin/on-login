@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+login() {
+  local user
+  user="$(whoami)"
+
+  netbird up 1>/dev/null
+  echo "-- Connected to Netbird"
+
+  local time_past
+  time_past=0
+  until netbird status --json | jq -e '(.dnsServers // []) | length > 0' >/dev/null 2>&1; do
+    echo -ne "-- Waiting for nameservers... [elapsed time ${time_past}s]"\\r
+    sleep 1
+    ((time_past += 1))
+  done
+
+  echo ""
+
+  netbird status --json | jq -r '
+    .dnsServers[] |
+      "## DNS Configs:\n - Servers: \((.servers // []) | join(", "))\n - Domains: \((.domains // []) | join(", "))"
+  '
+
+  time_past=0
+  until [ -n "$(dig +short "vault.office.ottonova.de")" ]; do
+    echo -ne "-- Waiting for DNS resolution... [elapsed time ${time_past}s]"\\r
+    sleep 1
+    ((time_past += 1))
+  done
+  echo ""
+  echo "-- VPN booted."
+
+  local vault_bin
+  vault_bin=$(which vault)
+  export VAULT_ADDR="https://vault.office.ottonova.de"
+  $vault_bin token renew 1>/dev/null
+  RENEW_SUCCESS=$?
+
+  if [[ ${RENEW_SUCCESS} -ne 0 ]]; then
+    echo "--- Vault Login"
+    $vault_bin login -method=ldap username=${user}
+  fi
+
+  echo "-- Logged int to vault"
+
+  $vault_bin write -field=signed_key ssh/sign/admin public_key="@$HOME/.ssh/on_ed25519.pub" - <<"EOH" >"$HOME/.ssh/on_ed25519-cert.pub"
+{
+  "valid_principals": "ubuntu, core, admin, centos, rocky"
+}
+EOH
+
+  echo "-- SSH key successfully signed"
+
+  local token
+  token="$(op read --account ottonova "op://Employee/gitlab.on.ag/token")"
+  echo "-- Got GitLab token from 1Password"
+
+  echo -n "$token" | podman login registry.on.ag -u ${user} --password-stdin 1>/dev/null
+  echo -n "$token" | skopeo login registry.on.ag -u ${user} --password-stdin 1>/dev/null
+
+  echo "-- Authenticated podman and skopeo against container registry"
+
+  echo "-- Getting SSO session for AWS"
+  aws sso login 1>/dev/null
+}
+
+login
