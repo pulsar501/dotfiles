@@ -27,3 +27,6 @@ mise.local.toml.example
 snap
 setup
 code
+skills-lock.json
+^/\.claude/CLAUDE\.md$
+^/\.claude/settings\.local\.json$
