@@ -23,7 +23,10 @@
 **/.zsh_sessions/*
 **/.iterm2/*
 .DS_Store
-.claude/
+.claude/*
+!.claude/README.md
+!.claude/output-styles/
+!.claude/skills/
 mise.local.toml
 **/Crash Reports/
 .config/tpet/
