@@ -8,6 +8,7 @@
 # Flags:
 #   -s, --service-account  service account name (e.g. claude.ptrck-sh) [required]
 #   -v, --vault            1Password vault for SA credentials (default: agents)
+#   -y, --yes              skip the identity confirmation; also via AS_AGENT_ASSUME_YES=1
 #   -d, --debug            trace execution (set -x); also via AS_AGENT_DEBUG=1
 #   -h, --help
 #
@@ -27,6 +28,7 @@ SA=""
 # Override with -v/--vault if they live elsewhere.
 VAULT="agents"
 DEBUG="${AS_AGENT_DEBUG:-}"
+ASSUME_YES="${AS_AGENT_ASSUME_YES:-}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -38,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     VAULT="$2"
     shift 2
     ;;
+  -y | --yes) ASSUME_YES=1; shift ;;
   -d | --debug) DEBUG=1; shift ;;
   -h | --help) usage ;;
   --)
@@ -165,6 +168,22 @@ export GIT_AUTHOR_EMAIL="${git_email}"
 export GIT_COMMITTER_NAME="${git_name}"
 export GIT_COMMITTER_EMAIL="${git_email}"
 
+# tmux servers retain the PATH from when they were started.  That can predate
+# a user-local npm installation, making `as-agent -- codex` fail at exec time
+# even though Codex is installed.  Make the user-local npm prefix and its NVM
+# Node runtime available explicitly before resolving the requested command.
+npm_bin="${XDG_DATA_HOME:-${HOME}/.local/share}/npm/bin"
+if [[ -d "${npm_bin}" ]]; then
+  export PATH="${npm_bin}:${PATH}"
+fi
+if ! command -v node >/dev/null 2>&1; then
+  nvm_node_bin=$(find "${NVM_DIR:-${HOME}/.local/share/nvm}/versions/node" -mindepth 3 -maxdepth 3 -type f -name node -perm -u+x -printf '%h\n' 2>/dev/null | sort -V | tail -n 1)
+  if [[ -n "${nvm_node_bin}" ]]; then
+    export PATH="${nvm_node_bin}:${PATH}"
+  fi
+fi
+unset npm_bin nvm_node_bin
+
 export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/1password/agent.sock"
 
 # Wrap ssh so every ssh call in the session uses the SA key, not just git.
@@ -198,6 +217,8 @@ gum style \
   "$(gum style --foreground 241 "SSH    ") ${ssh_greeting}" \
   "$(gum style --foreground 241 "1P     ") ${OP_VAULT}"
 
-gum confirm "Confirm agent identity?" || { echo "Aborted."; exit 1; }
+if [[ -z "$ASSUME_YES" && -t 0 ]]; then
+  gum confirm "Confirm agent identity?" || { echo "Aborted."; exit 1; }
+fi
 
 exec "${CMD[@]}"
