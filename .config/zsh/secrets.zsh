@@ -30,6 +30,10 @@ pnpm() {
   esac
 }
 
+rclone() {
+  RCLONE_CONFIG_NC_PASS="$(op read "op://dev/nextcloud.rclone/devbox-token" | command rclone obscure -)" command rclone "$@"
+}
+
 alias tf='terraform'
 alias tg='terragrunt'
 alias gl='glab'
