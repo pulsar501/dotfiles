@@ -25,6 +25,8 @@
 .DS_Store
 .claude/*
 !.claude/README.md
+!.claude/output-styles/
+!.claude/skills/
 mise.local.toml
 **/Crash Reports/
 .config/tpet/
