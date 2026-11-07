@@ -75,12 +75,15 @@ gum spin --show-error --spinner dot --title "Fetching token from 1Password…"  
   -- sh -c "op item get 'gitlab.sa.${SA}' --vault '${VAULT}' --format json > '${tmpdir}/item.json'"
 gum spin --show-error --spinner dot --title "Fetching SSH key from 1Password…" \
   -- sh -c "op item get 'gitlab.sa.${SA}.ssh' --vault '${VAULT}' --format json > '${tmpdir}/ssh.json'"
-# Agent-scoped 1Password identity: the bootstrap item lives in 'dev', fetched
-# with the inherited identity (file SA token on headless, desktop app
-# elsewhere). Exported below so the session can only read the agents vault.
-# Override the item title with OP_AGENTS_TOKEN_ITEM if needed.
-gum spin --show-error --spinner dot --title "Fetching agents-vault token from 1Password…" \
-  -- sh -c "op item get '${OP_AGENTS_TOKEN_ITEM:-op.sa.agents}' --vault dev --fields password --reveal > '${tmpdir}/op_agents_token'"
+# Agent-scoped 1Password identity, fetched with the inherited (privileged)
+# identity before we drop privileges below. Prefer the agents-scoped Connect
+# token (off the SA rate-limit budget); fall back to the agents-vault SA token
+# when Connect is unreachable. Override the refs via OP_CONNECT_TOKEN_REF /
+# OP_AGENTS_TOKEN_ITEM if they live elsewhere.
+gum spin --show-error --spinner dot --title "Fetching agent Connect token from 1Password…" \
+  -- sh -c "op read '${OP_CONNECT_TOKEN_REF:-op://agents/op.connect.tofu.sa.agent/password}' > '${tmpdir}/op_connect_token' 2>/dev/null" || true
+gum spin --show-error --spinner dot --title "Fetching agents-vault SA token from 1Password…" \
+  -- sh -c "op item get '${OP_AGENTS_TOKEN_ITEM:-op.sa.agents}' --vault dev --fields password --reveal > '${tmpdir}/op_agents_token' 2>/dev/null" || true
 
 token=$(     jq -r '.fields[] | select(.purpose == "PASSWORD") | .value'                          <"${tmpdir}/item.json")
 git_name=$(  jq -r '.fields[] | select(.section.label == "git" and .label == "name")  | .value'   <"${tmpdir}/item.json")
@@ -95,11 +98,26 @@ export GITLAB_TOKEN="${token}"
 export GLAB_TOKEN="${token}"
 export TF_VAR_gitlab_token="${token}"
 
-# Scope 1Password to the agents vault: replace the inherited (privileged)
-# service-account token and drop the tofu provider token entirely.
-op_agents_token=$(cat "${tmpdir}/op_agents_token")
-[[ -z "$op_agents_token" ]] && { err "agents-vault token is empty — create item 'op.sa.agents' in vault 'dev' (or set OP_AGENTS_TOKEN_ITEM)"; exit 1; }
-export OP_SERVICE_ACCOUNT_TOKEN="${op_agents_token}"
+# Scope 1Password to the agents vault and drop the inherited (privileged)
+# identity. Prefer Connect; the explicit re-export ensures the human's broad
+# Connect token (inherited from mise) never leaks into the agent session.
+op_connect_token=$(cat "${tmpdir}/op_connect_token" 2>/dev/null || true)
+op_agents_token=$(cat "${tmpdir}/op_agents_token" 2>/dev/null || true)
+if [[ -n "$op_connect_token" ]]; then
+  export OP_CONNECT_HOST="${OP_CONNECT_HOST:-http://op.local.j-p.cloud:33333}"
+  export OP_CONNECT_TOKEN="${op_connect_token}"
+  export TF_VAR_op_connect_host="${OP_CONNECT_HOST}"
+  export TF_VAR_op_connect_token="${op_connect_token}"
+  unset OP_SERVICE_ACCOUNT_TOKEN
+  op_identity="connect · agents"
+elif [[ -n "$op_agents_token" ]]; then
+  export OP_SERVICE_ACCOUNT_TOKEN="${op_agents_token}"
+  unset OP_CONNECT_HOST OP_CONNECT_TOKEN TF_VAR_op_connect_host TF_VAR_op_connect_token
+  op_identity="sa token · agents"
+else
+  err "no agent 1Password credentials: missing Connect token (op://agents/op.connect.tofu.sa.agent) and SA token (op.sa.agents in dev)"
+  exit 1
+fi
 export OP_VAULT="agents"
 unset TF_VAR_op_vault
 unset TF_VAR_op_service_account_token
@@ -135,7 +153,9 @@ unset -f _op_cred
 # which the shell leaves alone. Clusters whose item isn't populated are skipped.
 kube_bin=$(command -v kubectl 2>/dev/null || true)
 _kube_files=""
-for _c in rke2 berry-stack; do
+# Cluster names track the astronomy rename (infra #45): rke2->nebula,
+# berry-stack->aurora. These are the OP item suffixes (k8s.claude.<cluster>).
+for _c in nebula aurora; do
   _f="${tmpdir}/kc-${_c}"
   # op read (not `item get --fields`) — the latter CSV-quotes multiline values.
   if op read "op://agents/k8s.claude.${_c}/kubeconfig" >"$_f" 2>/dev/null && [[ -s "$_f" ]]; then
@@ -147,7 +167,7 @@ done
 if [[ -n "$_kube_files" && -n "$kube_bin" ]]; then
   kubeconfig="${tmpdir}/kubeconfig"
   KUBECONFIG="$_kube_files" "$kube_bin" config view --flatten >"$kubeconfig" 2>/dev/null
-  KUBECONFIG="$kubeconfig" "$kube_bin" config use-context rke2 >/dev/null 2>&1 || true
+  KUBECONFIG="$kubeconfig" "$kube_bin" config use-context nebula >/dev/null 2>&1 || true
   chmod 600 "$kubeconfig"
   rm -f "${tmpdir}"/kc-*
   export TF_VAR_kube_config_path="$kubeconfig"
@@ -215,7 +235,7 @@ gum style \
   "$(gum style --foreground 241 "Name   ") ${git_name}" \
   "$(gum style --foreground 241 "Email  ") ${git_email}" \
   "$(gum style --foreground 241 "SSH    ") ${ssh_greeting}" \
-  "$(gum style --foreground 241 "1P     ") ${OP_VAULT}"
+  "$(gum style --foreground 241 "1P     ") ${op_identity}"
 
 if [[ -z "$ASSUME_YES" && -t 0 ]]; then
   gum confirm "Confirm agent identity?" || { echo "Aborted."; exit 1; }

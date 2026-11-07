@@ -4,7 +4,7 @@
 # On desktops the 1Password app handles auth — this is a no-op there.
 () {
   local token_file="${OP_SERVICE_ACCOUNT_TOKEN_FILE:-$XDG_CONFIG_HOME/op/service-account-token}"
-  if [[ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" && -r "$token_file" ]]; then
+  if [[ -z "${AS_AGENT:-}" && -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" && -r "$token_file" ]]; then
     export OP_SERVICE_ACCOUNT_TOKEN="$(<"$token_file")"
   fi
 }
@@ -56,9 +56,7 @@ alias tgfu='terragrunt run -- force-unlock'
 # Whole stack via `run --all`; `a` = all. plan/apply piped through tgfilter.
 # Functions so extra flags land before the pipe.
 tga()    { terragrunt run --all -- "$@" }                                              # generic all runner
-tgai()   { terragrunt run --all -- init "$@" }
-tgair()   { terragrunt run --all -- init -reconfigure "$@" }
-tgaiu()   { terragrunt run --all -- init -reconfigure -upgrade "$@" }
+tgai()   { terragrunt run --all -- init -reconfigure -upgrade "$@" }
 tgap()   { terragrunt run --all -- plan "$@" | tgfilter }
 tgapo()  { terragrunt run --all -- plan -out="$(git_current_branch_clean).tfplan" "$@" | tgfilter }
 tgaa()   { terragrunt run --all -- apply "$@" | tgfilter }
