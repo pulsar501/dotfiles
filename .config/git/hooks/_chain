@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Global hook dispatcher. A global core.hooksPath replaces repo hooks, so run them here.
+# Order: repo .githooks/<hook>, else <git-dir>/hooks/<hook>. Exit code and stdin pass through.
+# Invoked through per-hook symlinks. HOOK_NAME overrides the name.
+set -euo pipefail
+
+name="${HOOK_NAME:-$(basename "$0")}"
+here=$(cd -P "$(dirname "$0")" && pwd)
+
+{ read -r top; read -r common; } < <(git rev-parse --show-toplevel --git-common-dir 2>/dev/null || true)
+
+for cand in "${top:+$top/.githooks/$name}" "${common:+$common/hooks/$name}"; do
+  [[ -n "$cand" && -x "$cand" && -f "$cand" ]] || continue
+  dir=$(cd -P "$(dirname "$cand")" && pwd)
+  [[ "$dir" == "$here" ]] && continue
+  exec "$cand" "$@"
+done
+exit 0

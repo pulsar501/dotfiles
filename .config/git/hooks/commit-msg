@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Global commit-msg: proselint the message, then chain to repo hooks.
+# Skip: SKIP_PROSELINT=1, --no-verify, merge/fixup/squash/revert messages.
+set -euo pipefail
+
+here=$(cd -P "$(dirname "$0")" && pwd)
+msg="$1"
+
+if [[ -z "${SKIP_PROSELINT:-}" ]] && command -v proselint >/dev/null 2>&1 \
+  && ! head -n 1 "$msg" | grep -Eq '^(Merge|Revert|fixup!|squash!|amend!)'; then
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' \
+    -e '/^\(Co-Authored-By\|Signed-off-by\|Reviewed-by\|Acked-by\|Cc\):/d' "$msg" >"$tmp/message.md"
+  if [[ -s "$tmp/message.md" ]]; then
+    rc=0
+    out=$(cd "$tmp" && proselint check -o compact message.md 2>&1) || rc=$?
+    out=$(printf '%s\n' "$out" | grep -v 'DeprecationWarning' || true)
+    if [[ "$rc" -ne 0 ]]; then
+      printf 'proselint: commit message rejected (SKIP_PROSELINT=1 or --no-verify to bypass)\n%s\n' "$out" >&2
+      exit 1
+    fi
+  fi
+fi
+
+HOOK_NAME=commit-msg exec "$here/_chain" "$@"

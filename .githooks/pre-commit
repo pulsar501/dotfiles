@@ -1,4 +1,8 @@
 #!/usr/bin/env sh
 echo 'Running pre-commit hook'
 PROJECT_PATH=$(git rev-parse --show-toplevel)
+if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
+  echo 'warning: docker unavailable, skipping trivy scan' >&2
+  exit 0
+fi
 docker run -v "$PROJECT_PATH:/opt" --rm aquasec/trivy -q fs --exit-code 1 --no-progress --severity HIGH,CRITICAL opt

@@ -10,7 +10,7 @@
 [core]
   excludesfile = ~/.config/git/gitignore
   autocrlf = false
-  # hooksPath = ~/.config/git/hooks
+  hooksPath = ~/.config/git/hooks
 
 [init]
   defaultBranch = main
