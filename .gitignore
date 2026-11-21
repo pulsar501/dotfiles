@@ -32,3 +32,5 @@ mise.local.toml
 .config/tpet/
 .config/systemd/user/claude-discord*.service
 .config/systemd/user/default.target.wants/
+!.local/bin/agent-run
+.config/agents/*.env

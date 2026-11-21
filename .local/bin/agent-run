@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Run a coding agent with profile-scoped secrets from 1Password.
+# Usage:
+#   agent-run <claude|codex|opencode> [args...]
+#
+# Env:
+#   __PROFILE         profile name (work|private) [required]
+#   XDG_CONFIG_HOME   config root (default: ~/.config)
+#
+# Reads ${XDG_CONFIG_HOME}/agents/${__PROFILE}.env (op:// references only).
+# Optional: set AGENT_OVERLAY=op://VAULT/ITEM/field in that file. The value is
+# written to a mode 600 temp file. AGENT_OVERLAY_FILE points to it. The file is
+# removed on exit. The agent never calls op.
+# One `op run` call = one auth prompt.
+set -euo pipefail
+
+err() { printf '\033[31merror:\033[0m %s\n' "$*" >&2; }
+
+usage() {
+  grep '^#' "$0" | grep -v '^#!/' | sed 's/^# \?//'
+  exit 1
+}
+
+# Inner stage: runs under `op run`, secrets already resolved.
+if [[ -n "${AGENT_RUN_INNER:-}" ]]; then
+  unset AGENT_RUN_INNER
+  if [[ -n "${AGENT_OVERLAY:-}" ]]; then
+    umask 077
+    dir=$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/agent-run.XXXXXX")
+    trap 'rm -rf "$dir"' EXIT
+    printf '%s\n' "$AGENT_OVERLAY" >"$dir/overlay"
+    unset AGENT_OVERLAY
+    export AGENT_OVERLAY_FILE="$dir/overlay"
+  fi
+  "$@"
+  exit
+fi
+
+[[ $# -ge 1 ]] || usage
+case "$1" in
+-h | --help) usage ;;
+claude | codex | opencode) ;;
+*)
+  err "unknown agent: $1"
+  usage
+  ;;
+esac
+
+[[ -n "${__PROFILE:-}" ]] || { err "__PROFILE is not set"; exit 1; }
+command -v op >/dev/null 2>&1 || { err "op not found"; exit 1; }
+command -v "$1" >/dev/null 2>&1 || { err "$1 not found"; exit 1; }
+
+env_file="${XDG_CONFIG_HOME:-$HOME/.config}/agents/${__PROFILE}.env"
+[[ -r "$env_file" ]] || { err "missing env file: $env_file"; exit 1; }
+
+AGENT_RUN_INNER=1 exec op run --env-file="$env_file" -- "$0" "$@"
