@@ -25,4 +25,10 @@
 .DS_Store
 .claude/*
 !.claude/README.md
+!.claude/output-styles/
+!.claude/skills/
 mise.local.toml
+**/Crash Reports/
+.config/tpet/
+.config/systemd/user/claude-discord*.service
+.config/systemd/user/default.target.wants/

@@ -7,7 +7,7 @@ repos:
       - id: mixed-line-ending
         args: [--fix=auto]
       - id: pretty-format-json
-        exclude: lazy-lock\.json$
+        exclude: (lazy-lock|skills-lock)\.json$
       - id: check-toml
       - id: check-xml
       - id: check-json
