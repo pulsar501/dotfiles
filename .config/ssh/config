@@ -1,8 +1,8 @@
 # vim: set ft=sshconfig ts=2 sts=2 et
 
-Host *
+Host 10.10.* *.local.j-p.cloud *.aurora.0x6a6c70.net *.nebula.0x6a6c70.net devbox gitlabrunner nas
   StrictHostKeyChecking no
-  UserKnownHostsFile=/dev/null
+  UserKnownHostsFile /dev/null
   LogLevel Error
 
 Host devbox
@@ -21,3 +21,14 @@ Host nas
 # TODO: add cluster nodes k3s
 # TODO: add homeassistant
 # TODO: add adguard-bkp, tc-s1, opnsense
+
+Host homeassistant
+  HostName homeassistant.local.0x6a6c70.net
+  User root
+  Port 50022
+  IdentityFile ~/.ssh/id_rsa
+  IdentitiesOnly yes
+  UserKnownHostsFile ~/.ssh/known_hosts_homeassistant
+  StrictHostKeyChecking accept-new
+  ServerAliveInterval 15
+  ServerAliveCountMax 3
