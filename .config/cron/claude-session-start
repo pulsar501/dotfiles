@@ -41,7 +41,7 @@ fi
 # Use a fresh session on every run. Reusing a session makes this tiny prompt
 # progressively more expensive because Claude sends the accumulated context
 # again, even when that context is cached. Override the model via CLAUDE_MODEL.
-model=${CLAUDE_MODEL:-haiku}
+model=${CLAUDE_MODEL:-sonnet}
 session_id=$(cat /proc/sys/kernel/random/uuid)
 
 cleanup_session() {
