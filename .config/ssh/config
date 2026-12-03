@@ -17,16 +17,12 @@ Host nas truenas pulsar
   HostName pulsar.0x6a6c70.net
   User p
 
-Host home1
-  HostName 10.10.2.10
-  User p
-
 Host opnsense fw firewall gateway
   HostName 10.10.1.1
   User root
   Port 50022
 
-Host naboo ilum felucia corellia bespin kamino alderaan ryloth purple orange pink red black grey white
+Host naboo ilum felucia corellia bespin kamino alderaan ryloth purple orange pink red black grey white home1
   HostName %h.local.0x6a6c70.net
   User p
 
