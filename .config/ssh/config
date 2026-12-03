@@ -1,6 +1,6 @@
 # vim: set ft=sshconfig ts=2 sts=2 et
 
-Host 10.10.* *.local.j-p.cloud *.aurora.0x6a6c70.net *.nebula.0x6a6c70.net devbox home1 gitlabrunner nas opnsense fw firewall gateway naboo ilum felucia corellia bespin kamino alderaan ryloth purple orange pink red black grey white
+Match final host "10.*,192.168.*,172.16.*,172.17.*,172.18.*,172.19.*,172.20.*,172.21.*,172.22.*,172.23.*,172.24.*,172.25.*,172.26.*,172.27.*,172.28.*,172.29.*,172.30.*,172.31.*,*.local.0x6a6c70.net,!homeassistant.local.0x6a6c70.net,*.local.j-p.cloud,*.aurora.0x6a6c70.net,*.nebula.0x6a6c70.net,pulsar.0x6a6c70.net"
   StrictHostKeyChecking no
   UserKnownHostsFile /dev/null
   LogLevel Error
@@ -13,25 +13,22 @@ Host gitlabrunner
   HostName 10.10.3.230
   User p
 
-Host nas
-  HostName 10.10.1.11
+Host nas truenas pulsar
+  HostName pulsar.0x6a6c70.net
   User p
 
 Host home1
-  HostName 10.10.2.148
+  HostName 10.10.2.10
   User p
 
 Host opnsense fw firewall gateway
   HostName 10.10.1.1
+  User root
+  Port 50022
 
-Host naboo ilum felucia corellia bespin kamino alderaan ryloth
-  HostName %h.nebula.0x6a6c70.net
+Host naboo ilum felucia corellia bespin kamino alderaan ryloth purple orange pink red black grey white
+  HostName %h.local.0x6a6c70.net
   User p
-
-Host purple orange pink red black grey white
-  HostName %h.aurora.0x6a6c70.net
-
-# TODO: add adguard-bkp, tc-s1
 
 Host homeassistant
   HostName homeassistant.local.0x6a6c70.net
@@ -43,3 +40,7 @@ Host homeassistant
   StrictHostKeyChecking accept-new
   ServerAliveInterval 15
   ServerAliveCountMax 3
+
+Host pp-x4
+  HostName 10.10.10.5
+  User p
