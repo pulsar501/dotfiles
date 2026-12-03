@@ -25,6 +25,7 @@
 .DS_Store
 .claude/*
 !.claude/README.md
+!.claude/statusline-command.sh
 !.claude/output-styles/
 !.claude/skills/
 mise.local.toml
