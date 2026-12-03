@@ -41,6 +41,16 @@
   [ "$status" -eq 0 ]
 }
 
+@test "private.env sources without error" {
+  run bash -c "source '$XDG_CONFIG_HOME/private.env'"
+  [ "$status" -eq 0 ]
+}
+
+@test "work.env sources without error" {
+  run bash -c "source '$XDG_CONFIG_HOME/work.env'"
+  [ "$status" -eq 0 ]
+}
+
 @test "mise is on PATH" {
   command -v mise >/dev/null 2>&1
 }

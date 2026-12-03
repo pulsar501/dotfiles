@@ -1,0 +1,9 @@
+# Profile ottonova. Data lives in $ATUIN_HOME (work.env), isolated from every other profile.
+# Local only: no sync_address and no auto sync. Work history must not reach the homelab server.
+auto_sync = false
+filter_mode = "global"
+workspaces = true
+secrets_filter = true
+
+[daemon]
+enabled = true

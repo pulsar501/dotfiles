@@ -106,6 +106,12 @@ _autoload_profile() {
 
 precmd_functions+=(_fix_cursor _autoload_profile)
 
+_autoload_profile
+
+if command -v atuin >/dev/null 2>&1; then
+  eval "$(atuin init zsh)"
+fi
+
 # source "$ZDOTDIR/dirsh.sh"
 
 if command -v zoxide >/dev/null 2>&1; then
