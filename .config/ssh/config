@@ -1,6 +1,6 @@
 # vim: set ft=sshconfig ts=2 sts=2 et
 
-Host 10.10.* *.local.j-p.cloud *.aurora.0x6a6c70.net *.nebula.0x6a6c70.net devbox gitlabrunner nas
+Host 10.10.* *.local.j-p.cloud *.aurora.0x6a6c70.net *.nebula.0x6a6c70.net devbox home1 gitlabrunner nas opnsense fw firewall gateway naboo ilum felucia corellia bespin kamino alderaan ryloth purple orange pink red black grey white
   StrictHostKeyChecking no
   UserKnownHostsFile /dev/null
   LogLevel Error
@@ -17,10 +17,21 @@ Host nas
   HostName 10.10.1.11
   User p
 
-# TODO: add cluster nodes rke2
-# TODO: add cluster nodes k3s
-# TODO: add homeassistant
-# TODO: add adguard-bkp, tc-s1, opnsense
+Host home1
+  HostName 10.10.2.148
+  User p
+
+Host opnsense fw firewall gateway
+  HostName 10.10.1.1
+
+Host naboo ilum felucia corellia bespin kamino alderaan ryloth
+  HostName %h.nebula.0x6a6c70.net
+  User p
+
+Host purple orange pink red black grey white
+  HostName %h.aurora.0x6a6c70.net
+
+# TODO: add adguard-bkp, tc-s1
 
 Host homeassistant
   HostName homeassistant.local.0x6a6c70.net
