@@ -1,12 +1,27 @@
 # vim: ts=2 sts=2 sw=2 et ft=zsh
 
-# Bootstrap OP_SERVICE_ACCOUNT_TOKEN from file in headless environments (VMs).
-# On desktops the 1Password app handles auth — this is a no-op there.
+# 1Password goes through the Connect server: no service account rate limits and no
+# desktop app, so it also works over SSH. Per-host token file, mode 600.
+# Without a token file nothing changes. as-agent sets its own scoped identity.
 () {
-  local token_file="${OP_SERVICE_ACCOUNT_TOKEN_FILE:-$XDG_CONFIG_HOME/op/service-account-token}"
-  if [[ -z "${AS_AGENT:-}" && -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" && -r "$token_file" ]]; then
-    export OP_SERVICE_ACCOUNT_TOKEN="$(<"$token_file")"
+  local token_file="${OP_CONNECT_TOKEN_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/op/connect-token}"
+  [[ -z "${AS_AGENT:-}" ]] || return 0
+  if [[ -z "${OP_CONNECT_TOKEN:-}" && -r "$token_file" ]]; then
+    export OP_CONNECT_TOKEN="$(<"$token_file")"
   fi
+  [[ -n "${OP_CONNECT_TOKEN:-}" ]] || return 0
+  export OP_CONNECT_HOST="${OP_CONNECT_HOST:-http://op.local.j-p.cloud:33333}"
+  export TF_VAR_op_connect_host="$OP_CONNECT_HOST"
+  export TF_VAR_op_connect_token="$OP_CONNECT_TOKEN"
+  unset OP_SERVICE_ACCOUNT_TOKEN TF_VAR_op_service_account_token
+}
+
+# op rejects its completion commands while the Connect variables are set.
+op() {
+  case "${1:-}" in
+    completion|__complete*) env -u OP_CONNECT_HOST -u OP_CONNECT_TOKEN op "$@" ;;
+    *)                      command op "$@" ;;
+  esac
 }
 
 # Wrap tools that consume op:// env vars — op run resolves references at invocation time.

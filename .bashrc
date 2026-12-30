@@ -9,8 +9,16 @@ export HISTFILE="${XDG_STATE_HOME}/bash/history"
 [[ -r "$XDG_CONFIG_HOME/bash/mise.bash" ]] && source "$XDG_CONFIG_HOME/bash/mise.bash"
 [[ -r "$XDG_CONFIG_HOME/bash/direnv.bash" ]] && source "$XDG_CONFIG_HOME/bash/direnv.bash"
 
+# op rejects its completion commands while the Connect variables are set.
+op() {
+  case "${1:-}" in
+    completion|__complete*) env -u OP_CONNECT_HOST -u OP_CONNECT_TOKEN op "$@" ;;
+    *)                      command op "$@" ;;
+  esac
+}
+
 if command -v op >/dev/null 2>&1; then
-  source <(op completion bash)
+  source <(env -u OP_CONNECT_HOST -u OP_CONNECT_TOKEN op completion bash)
 fi
 [ -f "$XDG_CONFIG_HOME"/fzf/fzf.bash ] && source "$XDG_CONFIG_HOME"/fzf/fzf.bash
 if command -v zoxide >/dev/null 2>&1; then

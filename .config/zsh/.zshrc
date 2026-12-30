@@ -71,7 +71,7 @@ fi
 [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
 
 if command -v op 1>/dev/null; then
-  eval "$(op completion zsh)"
+  eval "$(env -u OP_CONNECT_HOST -u OP_CONNECT_TOKEN op completion zsh)"
   command -v compdef >/dev/null 2>&1 && compdef _op op
 fi
 
