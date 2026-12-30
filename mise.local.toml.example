@@ -1,4 +1,4 @@
 [env]
 # Machine/developer-specific variables. Copy to mise.local.toml (git-ignored).
-# OP_SERVICE_ACCOUNT_TOKEN = "..."
+# OP_CONNECT_TOKEN_FILE = "..."
 # GITLAB_TOKEN = "..."

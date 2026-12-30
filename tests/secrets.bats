@@ -119,6 +119,27 @@ EOF
 ok' ]
 }
 
+@test "Connect token file selects Connect and drops the SA token" {
+  printf 'dummy-connect-token\n' >"$TEST_TMPDIR/connect-token"
+
+  run env -u AS_AGENT -u OP_CONNECT_TOKEN -u OP_CONNECT_HOST \
+    OP_CONNECT_TOKEN_FILE="$TEST_TMPDIR/connect-token" OP_SERVICE_ACCOUNT_TOKEN=dummy-sa \
+    zsh -f -c "source '$PWD/.config/zsh/secrets.zsh'; print -r -- \"\$OP_CONNECT_TOKEN \$OP_CONNECT_HOST \${OP_SERVICE_ACCOUNT_TOKEN-unset}\""
+
+  [ "$status" -eq 0 ]
+  [ "$output" = "dummy-connect-token http://op.local.j-p.cloud:33333 unset" ]
+}
+
+@test "agent sessions do not load the human Connect token" {
+  printf 'dummy-connect-token\n' >"$TEST_TMPDIR/connect-token"
+
+  run env -u OP_CONNECT_TOKEN AS_AGENT=1 OP_CONNECT_TOKEN_FILE="$TEST_TMPDIR/connect-token" \
+    zsh -f -c "source '$PWD/.config/zsh/secrets.zsh'; print -r -- \"\${OP_CONNECT_TOKEN-unset}\""
+
+  [ "$status" -eq 0 ]
+  [ "$output" = "unset" ]
+}
+
 @test "recommended direnv setup exports only the OP_ENV_FILE path" {
   run grep -q 'direnv_load op run' .envrc.example .config/direnv/direnvrc
   [ "$status" -ne 0 ]
